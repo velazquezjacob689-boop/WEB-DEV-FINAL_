@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> <a href="From_scratch.html">GO HOME</a>
+<meta charset="UTF-8">
+<title>Surf Jump Game</title>
+<style>
+  body {
+    margin: 0;
+    background: #87CEEB; /* sky blue */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  canvas {
+    background: #1E90FF; /* ocean blue */
+    border: 2px solid #fff;
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="600" height="300"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Load surfer image
+const surferImg = new Image();
+surferImg.src = 'https://i.imgur.com/8aH1P7J.png'; // Example surfer image
+
+const surfer = {
+  x: 50,
+  y: 200,
+  width: 40,
+  height: 40,
+  velocityY: 0,
+  gravity: 0.7,
+  jumpPower: -12
+};
+
+const wave = {
+  x: canvas.width,
+  y: 230,
+  width: 60,
+  height: 40,
+  speed: 5
+};
+
+let score = 0;
+
+canvas.addEventListener('click', () => {
+  if(surfer.y === 200) { // only jump if on "water"
+    surfer.velocityY = surfer.jumpPower;
+  }
+});
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+function update() {
+  // Surfer gravity
+  surfer.velocityY += surfer.gravity;
+  surfer.y += surfer.velocityY;
+
+  // Prevent going below water
+  if(surfer.y > 200) {
+    surfer.y = 200;
+    surfer.velocityY = 0;
+  }
+
+  // Move wave
+  wave.x -= wave.speed;
+
+  // Reset wave when offscreen
+  if(wave.x + wave.width < 0) {
+    wave.x = canvas.width;
+    score++;
+  }
+
+  // Collision detection
+  if(
+    surfer.x < wave.x + wave.width &&
+    surfer.x + surfer.width > wave.x &&
+    surfer.y + surfer.height > wave.y
+  ) {
+    resetGame();
+  }
+}
+
+function resetGame() {
+  surfer.y = 200;
+  surfer.velocityY = 0;
+  wave.x = canvas.width;
+  score = 0;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw surfer image
+  ctx.drawImage(surferImg, surfer.x, surfer.y, surfer.width, surfer.height);
+
+  // Draw wave
+  ctx.fillStyle = "#00BFFF";
+  ctx.fillRect(wave.x, wave.y, wave.width, wave.height);
+
+  // Draw score
+  ctx.fillStyle = "#fff";
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 10, 25);
+}
+
+// Start game after image loads
+surferImg.onload = () => {
+  gameLoop();
+};
+</script>
+</body>
+</html>
